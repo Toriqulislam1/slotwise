@@ -23,6 +23,7 @@ return [
 
     'allowed_origins_patterns' => [
         '#^https?://(localhost|127\.0\.0\.1)(:\d+)?$#',
+        '#^https://([a-z0-9-]+\.)?slotwise[a-z0-9-]*\.pages\.dev$#',
     ],
 
     'allowed_headers' => ['*'],

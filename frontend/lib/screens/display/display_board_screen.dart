@@ -163,329 +163,516 @@ class _DisplayBoardScreenState extends State<DisplayBoardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isWide = MediaQuery.sizeOf(context).width >= 920;
+    final width = MediaQuery.sizeOf(context).width;
+    final isWide = width >= 960;
+    final isMobile = width < 600;
 
-    return Theme(
-      data: ThemeData.dark(useMaterial3: true).copyWith(
-        scaffoldBackgroundColor: const Color(0xFF0B1329),
-        colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF38BDF8),
-          secondary: Color(0xFF22C55E),
-          surface: Color(0xFF111E42),
-        ),
-      ),
-      child: Scaffold(
-        body: Column(
-          children: [
-            _buildHeader(context, isWide),
-            Expanded(
-              child: _isLoading && _snapshot == null
-                  ? const Center(child: CircularProgressIndicator())
-                  : _errorMessage != null && _snapshot == null
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.tv_off_rounded,
-                              size: 48,
-                              color: Colors.white54,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              _errorMessage!,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(color: Colors.white70),
-                            ),
-                            const SizedBox(height: 16),
-                            FilledButton.icon(
-                              onPressed: _loadInitial,
-                              icon: const Icon(Icons.refresh_rounded),
-                              label: const Text('Retry'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  : _buildBoardBody(isWide),
-            ),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              decoration: const BoxDecoration(
-                color: Color(0xFF090E1F),
-                border: Border(
-                  top: BorderSide(color: Color(0xFF1E293B)),
-                ),
-              ),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.info_outline_rounded,
-                    size: 18,
-                    color: Color(0xFF38BDF8),
-                  ),
-                  SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      'Please proceed to your assigned counter or consultation room immediately when your token is displayed.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white70, fontSize: 13),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context, bool isWide) {
-    return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: isWide ? 28 : 16,
-        vertical: 14,
-      ),
-      decoration: const BoxDecoration(
-        color: Color(0xFF111E42),
-        border: Border(
-          bottom: BorderSide(color: Color(0xFF1E293B), width: 2),
-        ),
-      ),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 16,
-        runSpacing: 12,
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      body: Column(
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (widget.onClose != null || Navigator.of(context).canPop())
-                IconButton(
-                  onPressed:
-                      widget.onClose ?? () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.arrow_back_rounded),
-                  tooltip: 'Back',
-                ),
-              const Icon(
-                Icons.local_hospital_rounded,
-                color: Color(0xFF38BDF8),
-                size: 30,
-              ),
-              const SizedBox(width: 12),
-              Flexible(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _snapshot?.branch.name ?? 'SlotWise Live Queue',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const Text(
-                      'Public Live Queue Information System',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 12, color: Colors.white60),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (_branches.isNotEmpty)
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 260),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF162447),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFF334155)),
-                    ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<int>(
-                        value: _selectedBranchId,
-                        isExpanded: true,
-                        dropdownColor: const Color(0xFF162447),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                        ),
-                        items: _branches.map((branch) {
-                          return DropdownMenuItem<int>(
-                            value: branch.id,
-                            child: Text(
-                              '${branch.name} (${branch.code})',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+          _buildTopBar(context, isWide: isWide, isMobile: isMobile),
+          Expanded(
+            child: _isLoading && _snapshot == null
+                ? const Center(child: CircularProgressIndicator())
+                : _errorMessage != null && _snapshot == null
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: const Color(0xFFE2E8F0),
+                              ),
                             ),
-                          );
-                        }).toList(),
-                        onChanged: (value) {
-                          if (value != null && value != _selectedBranchId) {
-                            setState(() {
-                              _selectedBranchId = value;
-                            });
-                            _fetchSnapshot(value);
-                          }
-                        },
+                            child: const Icon(
+                              Icons.tv_off_rounded,
+                              size: 36,
+                              color: Color(0xFF94A3B8),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            _errorMessage!,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Color(0xFF475569),
+                              fontSize: 15,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            onPressed: _loadInitial,
+                            icon: const Icon(Icons.refresh_rounded, size: 18),
+                            label: const Text('Retry'),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                ),
-              const SizedBox(width: 12),
-              IconButton(
-                onPressed: _selectedBranchId == null
-                    ? null
-                    : () => _fetchSnapshot(_selectedBranchId!),
-                icon: const Icon(Icons.refresh_rounded),
-                tooltip: 'Refresh queue now',
-              ),
-              if (isWide) ...[
-                const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      _formatLocalClock(_now),
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF38BDF8),
-                      ),
-                    ),
-                    Text(
-                      _snapshot?.formattedDate ?? '',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.white60,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
+                  )
+                : _buildBoardBody(isWide: isWide, isMobile: isMobile),
           ),
+          _buildFooter(),
         ],
       ),
     );
   }
 
-  Widget _buildBoardBody(bool isWide) {
+  Widget _buildTopBar(
+    BuildContext context, {
+    required bool isWide,
+    required bool isMobile,
+  }) {
+    final canGoBack = widget.onClose != null || Navigator.of(context).canPop();
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 16 : 28,
+        vertical: 14,
+      ),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          bottom: BorderSide(color: Color(0xFFE2E8F0)),
+        ),
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1360),
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 16,
+            runSpacing: 12,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (canGoBack) ...[
+                    IconButton(
+                      onPressed:
+                          widget.onClose ?? () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.arrow_back_rounded),
+                      style: IconButton.styleFrom(
+                        backgroundColor: const Color(0xFFF1F5F9),
+                        foregroundColor: const Color(0xFF334155),
+                      ),
+                      tooltip: 'Back',
+                    ),
+                    const SizedBox(width: 12),
+                  ],
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF0F9FF),
+                      borderRadius: BorderRadius.circular(11),
+                      border: Border.all(color: const Color(0xFFBAE6FD)),
+                    ),
+                    child: const Icon(
+                      Icons.event_available_rounded,
+                      color: Color(0xFF0284C7),
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                _snapshot?.branch.name ?? 'SlotWise',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF0F172A),
+                                  letterSpacing: -0.3,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFECFDF5),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: const Color(0xFFA7F3D0),
+                                ),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.circle,
+                                    size: 7,
+                                    color: Color(0xFF10B981),
+                                  ),
+                                  SizedBox(width: 5),
+                                  Text(
+                                    'LIVE',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 0.8,
+                                      color: Color(0xFF047857),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 1),
+                        Text(
+                          _snapshot?.formattedDate.isNotEmpty == true
+                              ? _snapshot!.formattedDate
+                              : 'Public Live Queue Monitor',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF64748B),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (_branches.isNotEmpty)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: isMobile ? 220 : 260,
+                      ),
+                      child: Container(
+                        height: 40,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<int>(
+                            value: _selectedBranchId,
+                            isExpanded: true,
+                            icon: const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: Color(0xFF64748B),
+                            ),
+                            style: const TextStyle(
+                              color: Color(0xFF0F172A),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            items: _branches.map((branch) {
+                              return DropdownMenuItem<int>(
+                                value: branch.id,
+                                child: Text(
+                                  '${branch.name} (${branch.code})',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (value) {
+                              if (value != null && value != _selectedBranchId) {
+                                setState(() {
+                                  _selectedBranchId = value;
+                                });
+                                _fetchSnapshot(value);
+                              }
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                  IconButton.outlined(
+                    onPressed: _selectedBranchId == null
+                        ? null
+                        : () => _fetchSnapshot(_selectedBranchId!),
+                    icon: const Icon(Icons.refresh_rounded, size: 18),
+                    tooltip: 'Refresh queue now',
+                  ),
+                  if (isWide)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF8FAFC),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.schedule_rounded,
+                            size: 16,
+                            color: Color(0xFF0284C7),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            _formatLocalClock(_now),
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: Color(0xFF0F172A),
+                              fontFeatures: [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBoardBody({required bool isWide, required bool isMobile}) {
     final snapshot = _snapshot!;
 
-    final servingPanel = _NowServingPanel(serving: snapshot.serving);
-    final waitingPanel = _WaitingQueuePanel(
+    final servingPanel = _NowServingStage(
+      serving: snapshot.serving,
+      isMobile: isMobile,
+    );
+    final waitingPanel = _NextUpQueueCard(
       waiting: snapshot.waiting,
       waitingCount: snapshot.waitingCount,
     );
 
     return SingleChildScrollView(
-      padding: EdgeInsets.all(isWide ? 28 : 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
+      padding: EdgeInsets.all(isMobile ? 16 : 28),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1360),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _MetricPill(
-                label: 'Now Serving',
-                value: '${snapshot.servingCount}',
-                accent: const Color(0xFF22C55E),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final cols = constraints.maxWidth >= 880
+                      ? 4
+                      : constraints.maxWidth >= 480
+                      ? 2
+                      : 1;
+                  final cardWidth =
+                      (constraints.maxWidth - (14 * (cols - 1))) / cols;
+
+                  return Wrap(
+                    spacing: 14,
+                    runSpacing: 14,
+                    children: [
+                      SizedBox(
+                        width: cardWidth,
+                        child: _CleanStatTile(
+                          label: 'Now Serving',
+                          value: '${snapshot.servingCount}',
+                          icon: Icons.campaign_rounded,
+                          accent: const Color(0xFF059669),
+                          tint: const Color(0xFFECFDF5),
+                        ),
+                      ),
+                      SizedBox(
+                        width: cardWidth,
+                        child: _CleanStatTile(
+                          label: 'Waiting in Lobby',
+                          value: '${snapshot.waitingCount}',
+                          icon: Icons.groups_rounded,
+                          accent: const Color(0xFFD97706),
+                          tint: const Color(0xFFFFFBEB),
+                        ),
+                      ),
+                      SizedBox(
+                        width: cardWidth,
+                        child: _CleanStatTile(
+                          label: 'Completed Today',
+                          value: '${snapshot.completedCount}',
+                          icon: Icons.check_circle_outline_rounded,
+                          accent: const Color(0xFF0284C7),
+                          tint: const Color(0xFFF0F9FF),
+                        ),
+                      ),
+                      SizedBox(
+                        width: cardWidth,
+                        child: _CleanStatTile(
+                          label: 'Avg. Wait Time',
+                          value: '${snapshot.averageWaitTimeMinutes}m',
+                          icon: Icons.timer_outlined,
+                          accent: const Color(0xFF475569),
+                          tint: const Color(0xFFF1F5F9),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
-              _MetricPill(
-                label: 'Waiting',
-                value: '${snapshot.waitingCount}',
-                accent: const Color(0xFFFBBF24),
+              const SizedBox(height: 22),
+              if (isWide)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 7, child: servingPanel),
+                    const SizedBox(width: 24),
+                    Expanded(flex: 5, child: waitingPanel),
+                  ],
+                )
+              else ...[
+                servingPanel,
+                const SizedBox(height: 20),
+                waitingPanel,
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFooter() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          top: BorderSide(color: Color(0xFFE2E8F0)),
+        ),
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1360),
+          child: const Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 16,
+            runSpacing: 6,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 16,
+                    color: Color(0xFF0284C7),
+                  ),
+                  SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      'Please proceed to your assigned counter or room when your token appears.',
+                      style: TextStyle(
+                        color: Color(0xFF475569),
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              _MetricPill(
-                label: 'Completed Today',
-                value: '${snapshot.completedCount}',
-                accent: const Color(0xFF38BDF8),
-              ),
-              _MetricPill(
-                label: 'Avg Wait',
-                value: '${snapshot.averageWaitTimeMinutes}m',
-                accent: const Color(0xFFA78BFA),
+              Text(
+                'Auto-syncs every 5 seconds',
+                style: TextStyle(
+                  color: Color(0xFF94A3B8),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          if (isWide)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 7, child: servingPanel),
-                const SizedBox(width: 24),
-                Expanded(flex: 5, child: waitingPanel),
-              ],
-            )
-          else ...[
-            servingPanel,
-            const SizedBox(height: 20),
-            waitingPanel,
-          ],
-        ],
+        ),
       ),
     );
   }
 }
 
-class _MetricPill extends StatelessWidget {
-  const _MetricPill({
+class _CleanStatTile extends StatelessWidget {
+  const _CleanStatTile({
     required this.label,
     required this.value,
+    required this.icon,
     required this.accent,
+    required this.tint,
   });
 
   final String label;
   final String value;
+  final IconData icon;
   final Color accent;
+  final Color tint;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF111E42),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF1E293B)),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: tint,
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: Icon(icon, color: accent, size: 21),
           ),
-          const SizedBox(width: 10),
-          Text(
-            '$label: ',
-            style: const TextStyle(color: Colors.white60, fontSize: 13),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              color: accent,
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF64748B),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF0F172A),
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -494,162 +681,255 @@ class _MetricPill extends StatelessWidget {
   }
 }
 
-class _NowServingPanel extends StatelessWidget {
-  const _NowServingPanel({required this.serving});
+class _NowServingStage extends StatelessWidget {
+  const _NowServingStage({
+    required this.serving,
+    required this.isMobile,
+  });
 
   final List<QueueTokenItem> serving;
+  final bool isMobile;
 
   @override
   Widget build(BuildContext context) {
     final top = serving.isNotEmpty ? serving.first : null;
-    final others = serving.length > 1 ? serving.sublist(1) : const <QueueTokenItem>[];
+    final others = serving.length > 1
+        ? serving.sublist(1)
+        : const <QueueTokenItem>[];
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF0F244A), Color(0xFF163163)],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFF0284C7), width: 2),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x440284C7),
-            blurRadius: 28,
-            spreadRadius: 2,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: isMobile ? 24 : 40,
+            vertical: isMobile ? 36 : 52,
           ),
-        ],
-      ),
-      child: Column(
-        children: [
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.notifications_active_rounded,
-                color: Color(0xFFFBBF24),
-                size: 24,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF0F172A).withValues(alpha: 0.14),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
               ),
-              SizedBox(width: 8),
+            ],
+          ),
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: top != null
+                      ? const Color(0xFF10B981).withValues(alpha: 0.16)
+                      : Colors.white.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: top != null
+                        ? const Color(0xFF34D399).withValues(alpha: 0.45)
+                        : Colors.white.withValues(alpha: 0.14),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.circle,
+                      size: 8,
+                      color: top != null
+                          ? const Color(0xFF34D399)
+                          : const Color(0xFF94A3B8),
+                    ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'NOW SERVING',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 2.2,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 28),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  top?.tokenNumber ?? '— —',
+                  style: TextStyle(
+                    fontSize: isMobile ? 76 : 112,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 2,
+                    color: top != null
+                        ? Colors.white
+                        : const Color(0xFF475569),
+                    height: 1.0,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 22,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: top != null
+                      ? const Color(0xFF0284C7)
+                      : Colors.white.withValues(alpha: 0.07),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      top != null
+                          ? Icons.meeting_room_rounded
+                          : Icons.hourglass_empty_rounded,
+                      size: 20,
+                      color: top != null
+                          ? Colors.white
+                          : const Color(0xFF94A3B8),
+                    ),
+                    const SizedBox(width: 10),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          top?.counterNumber ?? 'Standby — Please Wait',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            color: top != null
+                                ? Colors.white
+                                : const Color(0xFFCBD5E1),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
               Text(
-                'NOW SERVING',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 3,
-                  color: Colors.white70,
+                top?.serviceName ?? 'Next token will appear here automatically',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF94A3B8),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 24),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              top?.tokenNumber ?? '----',
-              style: const TextStyle(
-                fontSize: 96,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 3,
-                color: Color(0xFF38BDF8),
-                height: 1.05,
-              ),
+        ),
+        if (others.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          const Text(
+            'ACTIVE AT OTHER COUNTERS',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.2,
+              color: Color(0xFF64748B),
             ),
           ),
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
-            decoration: BoxDecoration(
-              color: const Color(0xFF22C55E),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                top?.counterNumber ?? 'Please Wait',
-                style: const TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF064E3B),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
-          Text(
-            top?.serviceName ?? 'Waiting for next call...',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
-              color: Colors.white70,
-            ),
-          ),
-          if (others.isNotEmpty) ...[
-            const Divider(height: 40, color: Color(0xFF1E3A6E)),
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'ALSO SERVING',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.5,
-                  color: Colors.white54,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: others.map((token) {
-                return Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0B1C3D),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF1E3A6E)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        token.tokenNumber,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF38BDF8),
-                        ),
+          const SizedBox(height: 10),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final cols = constraints.maxWidth >= 520 ? 2 : 1;
+              final itemWidth =
+                  (constraints.maxWidth - (12 * (cols - 1))) / cols;
+
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: others.map((token) {
+                  return SizedBox(
+                    width: itemWidth,
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: const Color(0xFFE2E8F0)),
                       ),
-                      const SizedBox(width: 10),
-                      Text(
-                        token.counterNumber ?? '',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF22C55E),
-                        ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF0F172A),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              token.tokenNumber,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  token.counterNumber ?? 'Counter',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF0284C7),
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                if (token.serviceName != null)
+                                  Text(
+                                    token.serviceName!,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF64748B),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                );
-              }).toList(),
-            ),
-          ],
+                    ),
+                  );
+                }).toList(),
+              );
+            },
+          ),
         ],
-      ),
+      ],
     );
   }
 }
 
-class _WaitingQueuePanel extends StatelessWidget {
-  const _WaitingQueuePanel({
+class _NextUpQueueCard extends StatelessWidget {
+  const _NextUpQueueCard({
     required this.waiting,
     required this.waitingCount,
   });
@@ -662,149 +942,219 @@ class _WaitingQueuePanel extends StatelessWidget {
     final visibleWaiting = waiting.take(8).toList();
 
     return Container(
-      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: const Color(0xFF111E42),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF1E293B)),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.format_list_numbered_rounded,
-                color: Color(0xFFFBBF24),
-              ),
-              const SizedBox(width: 10),
-              const Expanded(
-                child: Text(
-                  'Next Up',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 20, 22, 16),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Next Up',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF0F172A),
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Upcoming tokens in priority order',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF64748B),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFBBF24),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Text(
-                  '$waitingCount Waiting',
-                  style: const TextStyle(
-                    color: Color(0xFF0F172A),
-                    fontWeight: FontWeight.w800,
-                    fontSize: 13,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: waitingCount > 0
+                        ? const Color(0xFFFFFBEB)
+                        : const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: waitingCount > 0
+                          ? const Color(0xFFFDE68A)
+                          : const Color(0xFFE2E8F0),
+                    ),
+                  ),
+                  child: Text(
+                    '$waitingCount Waiting',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: waitingCount > 0
+                          ? const Color(0xFFB45309)
+                          : const Color(0xFF64748B),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          const Divider(height: 28, color: Color(0xFF1E293B)),
+          const Divider(height: 1, color: Color(0xFFE2E8F0)),
           if (visibleWaiting.isEmpty)
             const Padding(
-              padding: EdgeInsets.symmetric(vertical: 48),
+              padding: EdgeInsets.symmetric(horizontal: 24, vertical: 56),
               child: Column(
                 children: [
-                  Icon(
-                    Icons.done_all_rounded,
-                    size: 44,
-                    color: Colors.white38,
+                  CircleAvatar(
+                    radius: 26,
+                    backgroundColor: Color(0xFFF1F5F9),
+                    foregroundColor: Color(0xFF94A3B8),
+                    child: Icon(Icons.done_all_rounded, size: 26),
                   ),
-                  SizedBox(height: 12),
+                  SizedBox(height: 14),
                   Text(
                     'Queue is currently clear',
                     style: TextStyle(
                       fontSize: 16,
-                      color: Colors.white60,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFF334155),
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'New walk-in and checked-in tokens will appear here.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF94A3B8),
                     ),
                   ),
                 ],
               ),
             )
           else
-            for (final token in visibleWaiting)
-              Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 14,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF162447),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white10),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            token.tokenNumber,
-                            style: const TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFFFBBF24),
-                            ),
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              itemCount: visibleWaiting.length,
+              separatorBuilder: (_, _) =>
+                  const Divider(height: 1, indent: 22, endIndent: 22),
+              itemBuilder: (context, index) {
+                final token = visibleWaiting[index];
+                final isBooked = token.priority == 1;
+
+                return Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 22,
+                    vertical: 13,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 28,
+                        height: 28,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: index == 0
+                              ? const Color(0xFFF0F9FF)
+                              : const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: index == 0
+                                ? const Color(0xFFBAE6FD)
+                                : const Color(0xFFE2E8F0),
                           ),
-                          if (token.serviceName != null)
+                        ),
+                        child: Text(
+                          '${index + 1}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: index == 0
+                                ? const Color(0xFF0284C7)
+                                : const Color(0xFF64748B),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             Text(
-                              token.serviceName!,
+                              token.tokenNumber,
                               style: const TextStyle(
-                                fontSize: 13,
-                                color: Colors.white70,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF0F172A),
+                                fontFeatures: [FontFeature.tabularFigures()],
                               ),
                             ),
-                        ],
+                            if (token.serviceName != null)
+                              Text(
+                                token.serviceName!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF64748B),
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: token.priority == 1
-                                ? const Color(0xFF0284C7)
-                                : const Color(0xFF334155),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            token.priorityLabel.toUpperCase(),
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                      const SizedBox(width: 10),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 9,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isBooked
+                                  ? const Color(0xFFE0F2FE)
+                                  : const Color(0xFFF1F5F9),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              token.priorityLabel.toUpperCase(),
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.4,
+                                color: isBooked
+                                    ? const Color(0xFF0369A1)
+                                    : const Color(0xFF475569),
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Wait: ${token.waitMinutesElapsed}m',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.white54,
+                          const SizedBox(height: 4),
+                          Text(
+                            '${token.waitMinutesElapsed}m wait',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF94A3B8),
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
         ],
       ),
     );
