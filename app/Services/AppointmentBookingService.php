@@ -152,6 +152,13 @@ class AppointmentBookingService
                 'reason' => 'Initial appointment booking confirmed.',
             ]);
 
+            // Dispatch confirmation notification
+            if ($appointment->customer) {
+                try {
+                    $appointment->customer->notify(new \App\Notifications\AppointmentConfirmedNotification($appointment));
+                } catch (\Throwable $e) {}
+            }
+
             return $appointment->load(['branch', 'service', 'provider.user']);
         });
     }
@@ -188,6 +195,12 @@ class AppointmentBookingService
                 $appointment->queueToken->update([
                     'status' => QueueToken::STATUS_CANCELLED,
                 ]);
+            }
+
+            if ($appointment->customer) {
+                try {
+                    $appointment->customer->notify(new \App\Notifications\AppointmentCancelledNotification($appointment, $reason));
+                } catch (\Throwable $e) {}
             }
 
             return $appointment->fresh();

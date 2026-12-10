@@ -238,6 +238,12 @@ class QueueManagementService
                 'note' => "Called to {$counterNumber} after {$waitTime} min wait.",
             ]);
 
+            if ($nextToken->customer) {
+                try {
+                    $nextToken->customer->notify(new \App\Notifications\CustomerTurnNotification($nextToken));
+                } catch (\Throwable $e) {}
+            }
+
             return $nextToken->fresh(['branch', 'service', 'appointment']);
         });
     }
