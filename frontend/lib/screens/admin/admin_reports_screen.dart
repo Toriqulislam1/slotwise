@@ -30,6 +30,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
   int? _providerId;
   String? _status;
   int _page = 1;
+  int _filterVersion = 0;
 
   @override
   void initState() {
@@ -134,6 +135,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
       _providerId = null;
       _status = null;
       _page = 1;
+      _filterVersion++;
     });
     _loadReports(targetPage: 1);
   }
@@ -345,6 +347,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                       SizedBox(
                         width: fieldWidth,
                         child: DropdownButtonFormField<int?>(
+                          key: ValueKey('rpt_branch_$_filterVersion'),
                           initialValue: _branchId,
                           isExpanded: true,
                           decoration: const InputDecoration(
@@ -376,6 +379,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                     SizedBox(
                       width: fieldWidth,
                       child: DropdownButtonFormField<int?>(
+                        key: ValueKey('rpt_service_$_filterVersion'),
                         initialValue: _serviceId,
                         isExpanded: true,
                         decoration: const InputDecoration(labelText: 'Service'),
@@ -405,6 +409,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                     SizedBox(
                       width: fieldWidth,
                       child: DropdownButtonFormField<int?>(
+                        key: ValueKey('rpt_provider_$_filterVersion'),
                         initialValue: _providerId,
                         isExpanded: true,
                         decoration: const InputDecoration(
@@ -436,6 +441,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                     SizedBox(
                       width: fieldWidth,
                       child: DropdownButtonFormField<String?>(
+                        key: ValueKey('rpt_status_$_filterVersion'),
                         initialValue: _status,
                         isExpanded: true,
                         decoration: const InputDecoration(labelText: 'Status'),

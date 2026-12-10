@@ -20,7 +20,7 @@ class DisplayController extends Controller
     {
         $branches = Branch::query()
             ->where('is_active', true)
-            ->orderBy('name')
+            ->orderBy('id')
             ->get();
 
         return response()->json([

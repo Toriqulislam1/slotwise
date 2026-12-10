@@ -158,13 +158,16 @@ class QueueManagementService
 
     /**
      * Call the next available customer in queue to a designated counter or room.
+     *
+     * @param  array<int, int>|null  $serviceIds
      */
     public function callNext(
         int $branchId,
         string $counterNumber,
         ?int $serviceId = null,
         ?int $providerId = null,
-        ?User $actor = null
+        ?User $actor = null,
+        ?array $serviceIds = null,
     ): ?QueueToken {
         $branch = Branch::findOrFail($branchId);
         $today = Carbon::now($branch->timezone)->toDateString();
@@ -175,7 +178,8 @@ class QueueManagementService
             $counterNumber,
             $serviceId,
             $providerId,
-            $actor
+            $actor,
+            $serviceIds,
         ) {
             // 1. Auto-complete any existing token currently serving at this counter
             $currentServing = QueueToken::where('branch_id', $branchId)
@@ -196,6 +200,8 @@ class QueueManagementService
 
             if ($serviceId) {
                 $query->where('service_id', $serviceId);
+            } elseif ($serviceIds !== null && $serviceIds !== []) {
+                $query->whereIn('service_id', $serviceIds);
             }
 
             if ($providerId) {

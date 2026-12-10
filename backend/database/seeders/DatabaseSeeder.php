@@ -225,6 +225,7 @@ class DatabaseSeeder extends Seeder
             'is_active' => true,
         ]);
         $provider2->branches()->attach($branch1->id, ['is_primary' => true]);
+        $provider2->branches()->attach($branch2->id, ['is_primary' => false]);
         $provider2->services()->attach([$serviceGeneral->id, $serviceDental->id]);
 
         for ($day = 1; $day <= 6; $day++) {
@@ -236,6 +237,20 @@ class DatabaseSeeder extends Seeder
                 'end_time' => '18:00:00',
                 'break_start_time' => '13:30:00',
                 'break_end_time' => '14:30:00',
+                'is_available' => true,
+            ]);
+        }
+
+        // Provider 2 visiting roster at Chittagong Port Center: Sat-Thu 09:00 - 17:00 (Friday off)
+        foreach ([0, 1, 2, 3, 4, 6] as $day) {
+            ProviderSchedule::create([
+                'provider_id' => $provider2->id,
+                'branch_id' => $branch2->id,
+                'day_of_week' => $day,
+                'start_time' => '09:00:00',
+                'end_time' => '17:00:00',
+                'break_start_time' => '13:00:00',
+                'break_end_time' => '14:00:00',
                 'is_available' => true,
             ]);
         }

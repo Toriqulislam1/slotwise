@@ -96,6 +96,29 @@ class ProviderControllerTest extends TestCase
             ]);
     }
 
+    public function test_provider_call_next_ignores_walk_ins_for_unassigned_services(): void
+    {
+        $doctor1User = User::query()->where('email', 'doctor1@slotwise.com')->firstOrFail();
+        $branch = Branch::query()->where('code', 'DHK-01')->firstOrFail();
+        $dentalService = Service::query()->where('slug', 'dental-checkup-polishing')->firstOrFail();
+
+        // Walk-in for Dental (Dr. Chen does Cardiology + General, NOT Dental)
+        (new QueueManagementService)->generateTokenForWalkIn(
+            $branch->id,
+            $dentalService->id,
+            'Dental Walkin',
+            '+8801711999999',
+        );
+
+        Sanctum::actingAs($doctor1User);
+
+        $this->postJson('/api/v1/provider/call-next')
+            ->assertNotFound()
+            ->assertExactJson([
+                'message' => 'No waiting patients found for your services right now.',
+            ]);
+    }
+
     public function test_super_admin_can_view_provider_console_with_provider_selector(): void
     {
         $superAdmin = User::query()->where('email', 'superadmin@slotwise.com')->firstOrFail();

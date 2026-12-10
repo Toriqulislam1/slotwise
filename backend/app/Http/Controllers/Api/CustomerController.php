@@ -16,6 +16,7 @@ use App\Models\Service;
 use App\Models\ServiceProvider;
 use App\Services\AppointmentBookingService;
 use App\Services\QueueManagementService;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
@@ -30,7 +31,11 @@ class CustomerController extends Controller
     public function appointments(Request $request): JsonResponse
     {
         $user = $request->user();
-        $today = now()->toDateString();
+        $timezone = ($user->branch_id
+            ? Branch::query()->where('id', $user->branch_id)->value('timezone')
+            : Branch::query()->where('is_active', true)->orderBy('id')->value('timezone'))
+            ?? config('app.timezone');
+        $today = Carbon::now($timezone)->toDateString();
 
         $upcomingAppointments = Appointment::query()
             ->with(['branch', 'service', 'provider.user', 'queueToken'])
@@ -62,7 +67,7 @@ class CustomerController extends Controller
                     $query->orWhere('customer_phone', $user->phone);
                 }
             })
-            ->whereDate('token_date', $today)
+            ->whereDate('token_date', '>=', Carbon::now($timezone)->subDay()->toDateString())
             ->whereIn('status', [QueueToken::STATUS_WAITING, QueueToken::STATUS_SERVING])
             ->orderBy('priority')
             ->orderBy('daily_sequence')
@@ -80,7 +85,7 @@ class CustomerController extends Controller
         $branches = Branch::query()
             ->where('is_active', true)
             ->with(['services' => fn ($query) => $query->where('services.is_active', true)])
-            ->orderBy('name')
+            ->orderBy('id')
             ->get();
 
         $services = Service::query()

@@ -478,20 +478,26 @@ class _TodayAppointmentsCard extends StatelessWidget {
               children: [
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
-                  child: TextField(
-                    controller: searchController,
-                    textInputAction: TextInputAction.search,
-                    onSubmitted: (_) => onSearch(),
-                    decoration: InputDecoration(
-                      hintText: 'Search phone, patient name, or reference...',
-                      prefixIcon: const Icon(Icons.search_rounded),
-                      suffixIcon: searchController.text.isNotEmpty
-                          ? IconButton(
-                              onPressed: onClearSearch,
-                              icon: const Icon(Icons.clear_rounded),
-                            )
-                          : null,
-                    ),
+                  child: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: searchController,
+                    builder: (context, value, _) {
+                      return TextField(
+                        controller: searchController,
+                        textInputAction: TextInputAction.search,
+                        onSubmitted: (_) => onSearch(),
+                        decoration: InputDecoration(
+                          hintText:
+                              'Search phone, patient name, or reference...',
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          suffixIcon: value.text.isNotEmpty
+                              ? IconButton(
+                                  onPressed: onClearSearch,
+                                  icon: const Icon(Icons.clear_rounded),
+                                )
+                              : null,
+                        ),
+                      );
+                    },
                   ),
                 ),
                 OutlinedButton(

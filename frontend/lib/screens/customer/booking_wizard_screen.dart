@@ -75,16 +75,16 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
     return '$y-$m-$d';
   }
 
-  List<ServiceOption> get _filteredServices {
+  List<ServiceOption> _servicesForBranch(int? branchId) {
     final options = _options;
     if (options == null) {
       return const [];
     }
-    if (_selectedBranchId == null) {
+    if (branchId == null) {
       return options.services;
     }
     final branch = options.branches.cast<BranchOption?>().firstWhere(
-      (b) => b?.id == _selectedBranchId,
+      (b) => b?.id == branchId,
       orElse: () => null,
     );
     if (branch == null || branch.serviceIds.isEmpty) {
@@ -94,6 +94,9 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
         .where((s) => branch.serviceIds.contains(s.id))
         .toList();
   }
+
+  List<ServiceOption> get _filteredServices =>
+      _servicesForBranch(_selectedBranchId);
 
   List<ProviderOption> get _filteredProviders {
     final options = _options;
@@ -124,10 +127,33 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
       if (!mounted) {
         return;
       }
+
+      int? defaultBranchId;
+      int? defaultServiceId;
+      if (options.branches.isNotEmpty) {
+        defaultBranchId = options.branches.first.id;
+        final branchServiceIds = options.branches.first.serviceIds;
+        final branchServices = branchServiceIds.isEmpty
+            ? options.services
+            : options.services
+                  .where((s) => branchServiceIds.contains(s.id))
+                  .toList();
+        if (branchServices.isNotEmpty) {
+          defaultServiceId = branchServices.first.id;
+        }
+      }
+
       setState(() {
         _options = options;
+        _selectedBranchId = defaultBranchId;
+        _selectedServiceId = defaultServiceId;
+        _selectedProviderId = null;
         _isLoadingOptions = false;
       });
+
+      if (defaultBranchId != null && defaultServiceId != null) {
+        await _fetchSlots();
+      }
     } on ApiException catch (e) {
       if (!mounted) {
         return;
@@ -386,6 +412,7 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
                             SizedBox(
                               width: fieldWidth,
                               child: DropdownButtonFormField<int>(
+                                key: ValueKey('branch_$_selectedBranchId'),
                                 initialValue: _selectedBranchId,
                                 isExpanded: true,
                                 decoration: const InputDecoration(
@@ -405,13 +432,19 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
                                   );
                                 }).toList(),
                                 onChanged: (value) {
+                                  final nextServices = _servicesForBranch(
+                                    value,
+                                  );
+                                  final keepsService = nextServices.any(
+                                    (s) => s.id == _selectedServiceId,
+                                  );
                                   setState(() {
                                     _selectedBranchId = value;
-                                    if (!services.any(
-                                      (s) => s.id == _selectedServiceId,
-                                    )) {
-                                      _selectedServiceId = null;
-                                    }
+                                    _selectedServiceId = keepsService
+                                        ? _selectedServiceId
+                                        : (nextServices.isNotEmpty
+                                              ? nextServices.first.id
+                                              : null);
                                     _selectedProviderId = null;
                                   });
                                   _fetchSlots();
@@ -423,6 +456,9 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
                             SizedBox(
                               width: fieldWidth,
                               child: DropdownButtonFormField<int>(
+                                key: ValueKey(
+                                  'service_${_selectedBranchId}_$_selectedServiceId',
+                                ),
                                 initialValue:
                                     services.any(
                                       (s) => s.id == _selectedServiceId,
@@ -460,6 +496,9 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
                             SizedBox(
                               width: fieldWidth,
                               child: DropdownButtonFormField<int?>(
+                                key: ValueKey(
+                                  'provider_${_selectedBranchId}_${_selectedServiceId}_$_selectedProviderId',
+                                ),
                                 initialValue:
                                     providers.any(
                                       (p) => p.id == _selectedProviderId,
@@ -719,9 +758,30 @@ class _BookingWizardScreenState extends State<BookingWizardScreen> {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: const Color(0xFFFDE68A)),
         ),
-        child: Text(
-          response?.message ?? 'No available slots found for this date.',
-          style: const TextStyle(color: Color(0xFF92400E)),
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 10,
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Text(
+                response?.message ?? 'No available slots found for this date.',
+                style: const TextStyle(color: Color(0xFF92400E)),
+              ),
+            ),
+            OutlinedButton.icon(
+              onPressed: () {
+                setState(() {
+                  _selectedDate = _selectedDate.add(const Duration(days: 1));
+                });
+                _fetchSlots();
+              },
+              icon: const Icon(Icons.navigate_next_rounded, size: 18),
+              label: const Text('Try Next Day'),
+            ),
+          ],
         ),
       );
     }

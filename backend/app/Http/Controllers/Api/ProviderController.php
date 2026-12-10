@@ -135,6 +135,7 @@ class ProviderController extends Controller
         }
 
         $room = $provider->room_number ?: "Room #{$provider->id}";
+        $serviceIds = $provider->services->pluck('id')->all();
 
         $called = $this->queueService->callNext(
             $branch->id,
@@ -142,6 +143,7 @@ class ProviderController extends Controller
             null,
             $provider->id,
             $request->user(),
+            $serviceIds,
         );
 
         if (! $called) {

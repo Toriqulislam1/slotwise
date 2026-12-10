@@ -44,11 +44,25 @@ class CustomerControllerTest extends TestCase
             ->assertJsonCount(2, 'branches')
             ->assertJsonCount(3, 'services')
             ->assertJsonCount(2, 'providers')
+            ->assertJsonPath('branches.0.code', 'DHK-01')
             ->assertJsonStructure([
                 'branches' => [['id', 'name', 'code', 'service_ids']],
                 'services' => [['id', 'name', 'duration_minutes', 'price']],
                 'providers' => [['id', 'name', 'specialization', 'branch_ids', 'service_ids']],
             ]);
+
+        // Verify Chittagong branch also generates slots on an open day (Monday)
+        $ctgBranch = Branch::query()->where('code', 'CTG-01')->firstOrFail();
+        $generalService = Service::query()->where('slug', 'general-medical-consultation')->firstOrFail();
+        $nextMonday = Carbon::now($ctgBranch->timezone)->next(Carbon::MONDAY)->toDateString();
+
+        $slotsResponse = $this->getJson(
+            "/api/v1/slots?branch_id={$ctgBranch->id}&service_id={$generalService->id}&date={$nextMonday}",
+        );
+
+        $slotsResponse->assertOk()
+            ->assertJsonPath('success', true);
+        $this->assertGreaterThan(0, $slotsResponse->json('available_slots_count'));
     }
 
     public function test_customer_can_book_appointment_and_see_it_in_upcoming_list(): void
