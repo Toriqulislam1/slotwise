@@ -44,7 +44,7 @@ class Service extends Model
 
     public function providers(): BelongsToMany
     {
-        return $this->belongsToMany(ServiceProvider::class, 'provider_service')
+        return $this->belongsToMany(ServiceProvider::class, 'provider_service', 'service_id', 'provider_id')
             ->withTimestamps();
     }
 

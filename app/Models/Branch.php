@@ -41,7 +41,7 @@ class Branch extends Model
 
     public function providers(): BelongsToMany
     {
-        return $this->belongsToMany(ServiceProvider::class, 'branch_provider')
+        return $this->belongsToMany(ServiceProvider::class, 'branch_provider', 'branch_id', 'provider_id')
             ->withPivot('is_primary')
             ->withTimestamps();
     }
