@@ -57,87 +57,87 @@ This document tracks the phase-by-phase migration from the legacy Laravel Blade 
 ## Phase 3: Public Live Display Board
 *Goal: Port the public lobby queue monitor (no login required).*
 
-- [ ] **Backend (`backend/`):**
-  - [ ] `GET /api/v1/branches` (public list of active branches)
-  - [ ] `GET /api/v1/display/{branch}` (JSON snapshot from `QueueManagementService::getLiveQueueSnapshot`)
-- [ ] **Frontend (`frontend/`):**
-  - [ ] Public Display Board screen accessible without login (link from Login screen + branch selector)
-  - [ ] Shows currently serving tokens (token number, counter/room, service) and waiting queue list + summary counts
-  - [ ] Auto-refresh every 5–10 seconds with `Timer.periodic`
-- [ ] Verify display board updates live when tokens change
+- [x] **Backend (`backend/`):**
+  - [x] `GET /api/v1/branches` (public list of active branches)
+  - [x] `GET /api/v1/display/{branch}` (JSON snapshot from `QueueManagementService::getLiveQueueSnapshot`)
+- [x] **Frontend (`frontend/`):**
+  - [x] Public Display Board screen accessible without login (link from Login screen + branch selector)
+  - [x] Shows currently serving tokens (token number, counter/room, service) and waiting queue list + summary counts
+  - [x] Auto-refresh every 5–10 seconds with `Timer.periodic`
+- [x] Verify display board updates live when tokens change
 
 ---
 
 ## Phase 4: Customer Portal (Appointments, Booking Wizard & Queue Tracker)
 *Goal: Replace all customer Blade screens with Flutter Web screens.*
 
-- [ ] **Backend (`backend/`):**
-  - [ ] `GET /api/v1/customer/appointments` (upcoming appointments, past appointments, today's active tokens)
-  - [ ] `GET /api/v1/customer/booking-options` (active branches, services, providers)
-  - [ ] Reuse existing `GET /api/v1/slots` for available slot lookup
-  - [ ] `POST /api/v1/customer/appointments` (book via `AppointmentBookingService`)
-  - [ ] `POST /api/v1/customer/appointments/{appointment}/cancel` (cancel own appointment with reason)
-  - [ ] `GET /api/v1/customer/queue/{token}` (token status, tokens ahead, live branch snapshot)
-  - [ ] Add PHPUnit feature tests for Customer API endpoints
-- [ ] **Frontend (`frontend/`):**
-  - [ ] My Appointments screen (active tokens banner, upcoming list with cancel dialog, past history)
-  - [ ] Booking Wizard screen (choose branch → service → optional provider → date → tap available slot → confirm details)
-  - [ ] Live Queue Tracker screen (token status, tokens ahead, auto-refresh polling)
-- [ ] Verify full customer flow (book → view → track → cancel)
+- [x] **Backend (`backend/`):**
+  - [x] `GET /api/v1/customer/appointments` (upcoming appointments, past appointments, today's active tokens)
+  - [x] `GET /api/v1/customer/booking-options` (active branches, services, providers)
+  - [x] Reuse existing `GET /api/v1/slots` for available slot lookup
+  - [x] `POST /api/v1/customer/appointments` (book via `AppointmentBookingService`)
+  - [x] `POST /api/v1/customer/appointments/{appointment}/cancel` (cancel own appointment with reason)
+  - [x] `GET /api/v1/customer/queue/{token}` (token status, tokens ahead, live branch snapshot)
+  - [x] Add PHPUnit feature tests for Customer API endpoints
+- [x] **Frontend (`frontend/`):**
+  - [x] My Appointments screen (active tokens banner, upcoming list with cancel dialog, past history)
+  - [x] Booking Wizard screen (choose branch → service → optional provider → date → tap available slot → confirm details)
+  - [x] Live Queue Tracker screen (token status, tokens ahead, auto-refresh polling)
+- [x] Verify full customer flow (book → view → track → cancel)
 
 ---
 
 ## Phase 5: Reception Speed-Desk Console
 *Goal: Replace `reception/desk.blade.php` with a fast single-page Flutter Web console.*
 
-- [ ] **Backend (`backend/`):**
-  - [ ] Role-protected routes (`Receptionist|Super Admin|Admin|Branch Manager`):
-    - [ ] `GET /api/v1/reception/desk` (today's appointments with search filter, live queue snapshot, branches/services/providers)
-    - [ ] `POST /api/v1/reception/walkin`
-    - [ ] `POST /api/v1/reception/checkin/{appointment}`
-    - [ ] `POST /api/v1/reception/call-next`
-    - [ ] `POST /api/v1/reception/skip/{token}`
-    - [ ] `POST /api/v1/reception/recall/{token}`
-    - [ ] `POST /api/v1/reception/complete/{token}`
-    - [ ] `POST /api/v1/reception/transfer/{token}`
-  - [ ] Add PHPUnit feature tests for Reception API endpoints
-- [ ] **Frontend (`frontend/`):**
-  - [ ] Reception Desk screen with branch switcher and live refresh
-  - [ ] Today's appointments search + one-click Check-In button
-  - [ ] Walk-in token quick modal/form
-  - [ ] Counter controls (counter name, Call Next, Recall, Skip, Complete, Transfer service dialog)
-- [ ] Verify walk-in, check-in, call-next, recall, skip, transfer, and complete flows
+- [x] **Backend (`backend/`):**
+  - [x] Role-protected routes (`Receptionist|Super Admin|Admin|Branch Manager`):
+    - [x] `GET /api/v1/reception/desk` (today's appointments with search filter, live queue snapshot, branches/services/providers)
+    - [x] `POST /api/v1/reception/walkin`
+    - [x] `POST /api/v1/reception/checkin/{appointment}`
+    - [x] `POST /api/v1/reception/call-next`
+    - [x] `POST /api/v1/reception/skip/{token}`
+    - [x] `POST /api/v1/reception/recall/{token}`
+    - [x] `POST /api/v1/reception/complete/{token}`
+    - [x] `POST /api/v1/reception/transfer/{token}`
+  - [x] Add PHPUnit feature tests for Reception API endpoints
+- [x] **Frontend (`frontend/`):**
+  - [x] Reception Desk screen with branch switcher and live refresh
+  - [x] Today's appointments search + one-click Check-In button
+  - [x] Walk-in token quick modal/form
+  - [x] Counter controls (counter name, Call Next, Recall, Skip, Complete, Transfer service dialog)
+- [x] Verify walk-in, check-in, call-next, recall, skip, transfer, and complete flows
 
 ---
 
 ## Phase 6: Service Provider Queue Console
 *Goal: Replace `provider/queue.blade.php` for doctors/specialists.*
 
-- [ ] **Backend (`backend/`):**
-  - [ ] Role-protected routes (`Service Provider|Super Admin`):
-    - [ ] `GET /api/v1/provider/queue` (provider profile, today's appointments, currently serving patient, waiting queue)
-    - [ ] `POST /api/v1/provider/call-next`
-    - [ ] `POST /api/v1/provider/complete/{token}`
-  - [ ] Add PHPUnit feature tests for Provider API endpoints
-- [ ] **Frontend (`frontend/`):**
-  - [ ] Provider Console screen showing currently serving patient card (with Complete button), waiting queue list (with Call Next button), and today's schedule
-- [ ] Verify provider call-next and complete workflow
+- [x] **Backend (`backend/`):**
+  - [x] Role-protected routes (`Service Provider|Super Admin`):
+    - [x] `GET /api/v1/provider/queue` (provider profile, today's appointments, currently serving patient, waiting queue)
+    - [x] `POST /api/v1/provider/call-next`
+    - [x] `POST /api/v1/provider/complete/{token}`
+  - [x] Add PHPUnit feature tests for Provider API endpoints
+- [x] **Frontend (`frontend/`):**
+  - [x] Provider Console screen showing currently serving patient card (with Complete button), waiting queue list (with Call Next button), and today's schedule
+- [x] Verify provider call-next and complete workflow
 
 ---
 
 ## Phase 7: Admin Dashboard & Executive Reports
 *Goal: Replace `admin/dashboard.blade.php` and `admin/reports/index.blade.php`.*
 
-- [ ] **Backend (`backend/`):**
-  - [ ] Role-protected routes (`Super Admin|Admin|Branch Manager`):
-    - [ ] `GET /api/v1/admin/dashboard` (KPIs, branch filter, branch/service/provider breakdowns, recent appointments)
-    - [ ] `GET /api/v1/admin/reports` (filtered paginated appointments + KPI summary + avg wait/service time)
-    - [ ] `GET /api/v1/admin/reports/export` (CSV export stream)
-  - [ ] Add PHPUnit feature tests for Admin & Report API endpoints
-- [ ] **Frontend (`frontend/`):**
-  - [ ] Admin Dashboard screen (branch dropdown filter, KPI summary cards, branch/service/provider tables, recent appointments)
-  - [ ] Reports screen (date range + branch/service/provider/status filters, KPI strip, paginated table, Export CSV download button)
-- [ ] Verify dashboard metrics, report filters, and CSV export
+- [x] **Backend (`backend/`):**
+  - [x] Role-protected routes (`Super Admin|Admin|Branch Manager`):
+    - [x] `GET /api/v1/admin/dashboard` (KPIs, branch filter, branch/service/provider breakdowns, recent appointments)
+    - [x] `GET /api/v1/admin/reports` (filtered paginated appointments + KPI summary + avg wait/service time)
+    - [x] `GET /api/v1/admin/reports/export` (CSV export stream)
+  - [x] Add PHPUnit feature tests for Admin & Report API endpoints
+- [x] **Frontend (`frontend/`):**
+  - [x] Admin Dashboard screen (branch dropdown filter, KPI summary cards, branch/service/provider tables, recent appointments)
+  - [x] Reports screen (date range + branch/service/provider/status filters, KPI strip, paginated table, Export CSV download button)
+- [x] Verify dashboard metrics, report filters, and CSV export
 
 ---
 

@@ -101,6 +101,45 @@ class ApiClient {
     }
   }
 
+  Future<({String body, String? filename})> getRaw(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    try {
+      final response = await _httpClient.get(
+        _buildUri(path, queryParameters),
+        headers: {
+          'Accept': 'text/csv, application/json',
+          if (_token != null && _token!.isNotEmpty)
+            'Authorization': 'Bearer $_token',
+        },
+      );
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        final disposition = response.headers['content-disposition'];
+        String? filename;
+        if (disposition != null) {
+          final match = RegExp(r'filename="?([^";]+)"?').firstMatch(disposition);
+          filename = match?.group(1);
+        }
+        return (body: response.body, filename: filename);
+      }
+
+      _handleResponse(response);
+      throw ApiException(
+        message: 'Export failed with status ${response.statusCode}.',
+        statusCode: response.statusCode,
+      );
+    } on ApiException {
+      rethrow;
+    } catch (_) {
+      throw const ApiException(
+        message:
+            'Unable to reach the server. Please check that the backend API is running.',
+      );
+    }
+  }
+
   Map<String, dynamic> _handleResponse(http.Response response) {
     Map<String, dynamic> decoded = const <String, dynamic>{};
 

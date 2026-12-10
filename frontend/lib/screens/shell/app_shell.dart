@@ -1,7 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../models/user_model.dart';
+import '../../services/admin_service.dart';
 import '../../services/auth_service.dart';
+import '../../services/customer_service.dart';
+import '../../services/provider_service.dart';
+import '../../services/reception_service.dart';
+import '../admin/admin_dashboard_screen.dart';
+import '../admin/admin_reports_screen.dart';
+import '../customer/booking_wizard_screen.dart';
+import '../customer/customer_appointments_screen.dart';
+import '../customer/live_queue_tracker_screen.dart';
+import '../provider/provider_queue_screen.dart';
+import '../reception/reception_desk_screen.dart';
 
 enum AppSection {
   adminDashboard(
@@ -58,9 +69,21 @@ class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
     required this.authService,
+    required this.customerService,
+    required this.receptionService,
+    required this.providerService,
+    required this.adminService,
+    required this.onOpenDisplayBoard,
+    this.pollInterval = const Duration(seconds: 5),
   });
 
   final AuthService authService;
+  final CustomerService customerService;
+  final ReceptionService receptionService;
+  final ProviderService providerService;
+  final AdminService adminService;
+  final VoidCallback onOpenDisplayBoard;
+  final Duration? pollInterval;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -69,6 +92,8 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   late AppSection _selectedSection;
   int? _lastUserId;
+  int? _trackingTokenId;
+  int _appointmentsRefreshKey = 0;
 
   List<AppSection> _allowedSectionsFor(UserModel user) {
     return [
@@ -97,6 +122,7 @@ class _AppShellState extends State<AppShell> {
   void _syncSelectedSection(UserModel user, List<AppSection> allowed) {
     if (_lastUserId != user.id) {
       _lastUserId = user.id;
+      _trackingTokenId = null;
       _selectedSection = _defaultSectionFor(user);
     } else if (!allowed.contains(_selectedSection)) {
       _selectedSection = allowed.first;
@@ -107,6 +133,79 @@ class _AppShellState extends State<AppShell> {
     await widget.authService.logout();
   }
 
+  Widget _buildActiveBody(UserModel user) {
+    if (_trackingTokenId != null) {
+      return LiveQueueTrackerScreen(
+        customerService: widget.customerService,
+        tokenId: _trackingTokenId!,
+        pollInterval: widget.pollInterval,
+        onBack: () {
+          setState(() {
+            _trackingTokenId = null;
+            _selectedSection = AppSection.customerAppointments;
+          });
+        },
+      );
+    }
+
+    switch (_selectedSection) {
+      case AppSection.customerAppointments:
+        return CustomerAppointmentsScreen(
+          key: ValueKey('appointments_$_appointmentsRefreshKey'),
+          customerService: widget.customerService,
+          onBookNew: () {
+            setState(() {
+              _selectedSection = AppSection.bookAppointment;
+            });
+          },
+          onTrackToken: (tokenId) {
+            setState(() {
+              _trackingTokenId = tokenId;
+            });
+          },
+        );
+      case AppSection.bookAppointment:
+        return BookingWizardScreen(
+          customerService: widget.customerService,
+          currentUser: user,
+          onBackToAppointments: () {
+            setState(() {
+              _selectedSection = AppSection.customerAppointments;
+            });
+          },
+          onBookingSuccess: (_) {
+            setState(() {
+              _appointmentsRefreshKey++;
+              _selectedSection = AppSection.customerAppointments;
+            });
+          },
+        );
+      case AppSection.receptionDesk:
+        return ReceptionDeskScreen(
+          receptionService: widget.receptionService,
+          pollInterval: widget.pollInterval,
+        );
+      case AppSection.providerConsole:
+        return ProviderQueueScreen(
+          providerService: widget.providerService,
+          pollInterval: widget.pollInterval,
+        );
+      case AppSection.adminDashboard:
+        return AdminDashboardScreen(
+          adminService: widget.adminService,
+          onViewReports: () {
+            setState(() {
+              _selectedSection = AppSection.adminReports;
+            });
+          },
+        );
+      case AppSection.adminReports:
+        return AdminReportsScreen(
+          adminService: widget.adminService,
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = widget.authService.user!;
@@ -115,6 +214,9 @@ class _AppShellState extends State<AppShell> {
 
     final isWide = MediaQuery.sizeOf(context).width >= 900;
     final theme = Theme.of(context);
+    final headerTitle = _trackingTokenId != null
+        ? 'Live Queue Tracker'
+        : _selectedSection.label;
 
     final navigationList = ListView(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
@@ -147,21 +249,22 @@ class _AppShellState extends State<AppShell> {
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: ListTile(
-              selected: section == _selectedSection,
+              selected: _trackingTokenId == null && section == _selectedSection,
               selectedTileColor: const Color(0xFFF0F9FF),
               selectedColor: theme.colorScheme.primary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
               leading: Icon(
-                section == _selectedSection
+                _trackingTokenId == null && section == _selectedSection
                     ? section.selectedIcon
                     : section.icon,
               ),
               title: Text(
                 section.label,
                 style: TextStyle(
-                  fontWeight: section == _selectedSection
+                  fontWeight:
+                      _trackingTokenId == null && section == _selectedSection
                       ? FontWeight.w600
                       : FontWeight.w500,
                   fontSize: 14,
@@ -169,6 +272,7 @@ class _AppShellState extends State<AppShell> {
               ),
               onTap: () {
                 setState(() {
+                  _trackingTokenId = null;
                   _selectedSection = section;
                 });
                 if (!isWide) {
@@ -177,6 +281,23 @@ class _AppShellState extends State<AppShell> {
               },
             ),
           ),
+        const Divider(height: 24),
+        ListTile(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+          leading: const Icon(Icons.tv_rounded),
+          title: const Text(
+            'Live Display Board',
+            style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+          ),
+          onTap: () {
+            if (!isWide) {
+              Navigator.of(context).pop();
+            }
+            widget.onOpenDisplayBoard();
+          },
+        ),
       ],
     );
 
@@ -289,12 +410,7 @@ class _AppShellState extends State<AppShell> {
       ),
     );
 
-    final bodyContent = _SectionPlaceholder(
-      section: _selectedSection,
-      user: user,
-      onLogout: _handleLogout,
-      isLoggingOut: widget.authService.isLoading,
-    );
+    final bodyContent = _buildActiveBody(user);
 
     if (isWide) {
       return Scaffold(
@@ -344,13 +460,23 @@ class _AppShellState extends State<AppShell> {
                     ),
                     child: Row(
                       children: [
-                        Text(
-                          _selectedSection.label,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                        Expanded(
+                          child: Text(
+                            headerTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                        const Spacer(),
+                        const SizedBox(width: 12),
+                        OutlinedButton.icon(
+                          onPressed: widget.onOpenDisplayBoard,
+                          icon: const Icon(Icons.tv_rounded, size: 16),
+                          label: const Text('Live Display Board'),
+                        ),
+                        const SizedBox(width: 8),
                         userMenu,
                       ],
                     ),
@@ -366,7 +492,7 @@ class _AppShellState extends State<AppShell> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_selectedSection.label),
+        title: Text(headerTitle),
         actions: [userMenu],
       ),
       drawer: Drawer(
@@ -395,183 +521,6 @@ class _AppShellState extends State<AppShell> {
         ),
       ),
       body: bodyContent,
-    );
-  }
-}
-
-class _SectionPlaceholder extends StatelessWidget {
-  const _SectionPlaceholder({
-    required this.section,
-    required this.user,
-    required this.onLogout,
-    required this.isLoggingOut,
-  });
-
-  final AppSection section;
-  final UserModel user;
-  final VoidCallback onLogout;
-  final bool isLoggingOut;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 840),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF0F9FF),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(
-                          section.selectedIcon,
-                          size: 28,
-                          color: theme.colorScheme.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 6,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                Text(
-                                  section.label,
-                                  style: theme.textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                Chip(
-                                  label: Text('Scheduled for ${section.phaseNote}'),
-                                  visualDensity: VisualDensity.compact,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Signed in as ${user.name} (${user.displayRole}). '
-                              'Your Sanctum session is active and role-based navigation is configured.',
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: const Color(0xFF475569),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Active Session Details',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      _InfoRow(label: 'Name', value: user.name),
-                      _InfoRow(label: 'Email', value: user.email),
-                      if (user.phone != null && user.phone!.isNotEmpty)
-                        _InfoRow(label: 'Phone', value: user.phone!),
-                      _InfoRow(
-                        label: 'Roles',
-                        value: user.roles.isEmpty
-                            ? 'Customer'
-                            : user.roles.join(', '),
-                      ),
-                      if (user.branch != null)
-                        _InfoRow(
-                          label: 'Branch',
-                          value: '${user.branch!.name} (${user.branch!.code})',
-                        ),
-                      if (user.provider != null)
-                        _InfoRow(
-                          label: 'Provider Room',
-                          value:
-                              '${user.provider!.roomNumber ?? 'Assigned'} • ${user.provider!.specialization ?? ''}',
-                        ),
-                      const SizedBox(height: 16),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton.icon(
-                          onPressed: isLoggingOut ? null : onLogout,
-                          icon: const Icon(Icons.logout_rounded, size: 18),
-                          label: const Text('Sign Out'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({
-    required this.label,
-    required this.value,
-  });
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 130,
-            child: Text(
-              label,
-              style: const TextStyle(
-                color: Color(0xFF64748B),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: const TextStyle(
-                color: Color(0xFF0F172A),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

@@ -8,10 +8,12 @@ class LoginScreen extends StatefulWidget {
     super.key,
     required this.authService,
     required this.onSwitchToRegister,
+    this.onOpenDisplayBoard,
   });
 
   final AuthService authService;
   final VoidCallback onSwitchToRegister;
+  final VoidCallback? onOpenDisplayBoard;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -301,6 +303,17 @@ class _LoginScreenState extends State<LoginScreen> {
                           ],
                         ),
                       ),
+                      if (widget.onOpenDisplayBoard != null) ...[
+                        const SizedBox(height: 16),
+                        OutlinedButton.icon(
+                          onPressed: widget.onOpenDisplayBoard,
+                          icon: const Icon(Icons.tv_rounded, size: 18),
+                          label: const Text('Public Live Display Board'),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
