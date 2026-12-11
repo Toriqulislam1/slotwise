@@ -7,6 +7,7 @@ use App\Http\Controllers\Customer\CustomerPortalController;
 use App\Http\Controllers\Display\QueueDisplayController;
 use App\Http\Controllers\Provider\ProviderConsoleController;
 use App\Http\Controllers\Reception\ReceptionController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -17,6 +18,10 @@ use Illuminate\Support\Facades\Route;
 
 // Public landing redirect
 Route::get('/', function () {
+    if (Auth::check()) {
+        return redirect(app(AuthController::class)->redirectPathForUser(Auth::user()));
+    }
+
     return redirect()->route('login');
 });
 

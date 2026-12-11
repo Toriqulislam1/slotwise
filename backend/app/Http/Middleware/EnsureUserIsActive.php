@@ -26,6 +26,10 @@ class EnsureUserIsActive
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
+            if ($request->is('login') || $request->is('logout')) {
+                return $next($request);
+            }
+
             return redirect()->route('login')->withErrors([
                 'email' => 'Your account is inactive or suspended. Please contact the administrator.',
             ]);
