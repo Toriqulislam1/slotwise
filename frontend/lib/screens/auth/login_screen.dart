@@ -30,9 +30,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
   static const _demoAccounts = <({String label, String email})>[
     (label: 'Super Admin', email: 'superadmin@slotwise.com'),
+    (label: 'Admin', email: 'admin@slotwise.com'),
     (label: 'Branch Mgr', email: 'manager@slotwise.com'),
     (label: 'Reception', email: 'reception@slotwise.com'),
-    (label: 'Doctor', email: 'doctor1@slotwise.com'),
+    (label: 'Dr. Chen (Cardio)', email: 'doctor1@slotwise.com'),
+    (label: 'Dr. Jenkins (Dental)', email: 'doctor2@slotwise.com'),
     (label: 'Customer', email: 'customer@slotwise.com'),
   ];
 

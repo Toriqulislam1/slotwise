@@ -32,7 +32,8 @@ class ProviderController extends Controller
         }
 
         $provider->load(['user', 'branches', 'services']);
-        $branch = $provider->branches->first()
+        $branch = $provider->branches->firstWhere('pivot.is_primary', true)
+            ?? $provider->branches->first()
             ?? $request->user()->branch
             ?? Branch::query()->where('is_active', true)->first();
 
@@ -124,7 +125,8 @@ class ProviderController extends Controller
         }
 
         $provider->load(['branches', 'services']);
-        $branch = $provider->branches->first()
+        $branch = $provider->branches->firstWhere('pivot.is_primary', true)
+            ?? $provider->branches->first()
             ?? $request->user()->branch
             ?? Branch::query()->where('is_active', true)->first();
 
@@ -191,7 +193,7 @@ class ProviderController extends Controller
             return [$ownProvider, false];
         }
 
-        if ($user->hasRole('Super Admin')) {
+        if ($user->hasAnyRole(['Super Admin', 'Admin'])) {
             $requestedId = $request->integer('provider_id');
             $provider = $requestedId > 0
                 ? ServiceProvider::query()->where('is_active', true)->find($requestedId)

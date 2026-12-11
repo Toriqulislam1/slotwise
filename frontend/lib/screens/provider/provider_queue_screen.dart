@@ -233,8 +233,9 @@ class _ProviderQueueScreenState extends State<ProviderQueueScreen> {
                       children: [
                         if (data.canSwitchProvider && data.providers.length > 1)
                           ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 250),
+                            constraints: const BoxConstraints(maxWidth: 320),
                             child: DropdownButtonFormField<int>(
+                              key: ValueKey(_selectedProviderId),
                               initialValue: _selectedProviderId,
                               isExpanded: true,
                               decoration: const InputDecoration(
@@ -245,10 +246,13 @@ class _ProviderQueueScreenState extends State<ProviderQueueScreen> {
                                 ),
                               ),
                               items: data.providers.map((provider) {
+                                final label = provider.specialization != null
+                                    ? '${provider.name} — ${provider.specialization}'
+                                    : provider.name;
                                 return DropdownMenuItem<int>(
                                   value: provider.id,
                                   child: Text(
-                                    provider.name,
+                                    label,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),

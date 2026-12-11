@@ -130,4 +130,38 @@ class ProviderControllerTest extends TestCase
             ->assertJsonPath('can_switch_provider', true)
             ->assertJsonCount(2, 'providers');
     }
+
+    public function test_admin_can_access_provider_console_and_switch_specialist(): void
+    {
+        $admin = User::query()->where('email', 'admin@slotwise.com')->firstOrFail();
+        $doctor2 = User::query()->where('email', 'doctor2@slotwise.com')->firstOrFail();
+        $provider2 = $doctor2->serviceProvider;
+
+        Sanctum::actingAs($admin);
+
+        $response = $this->getJson("/api/v1/provider/queue?provider_id={$provider2->id}");
+
+        $response->assertOk()
+            ->assertJsonPath('can_switch_provider', true)
+            ->assertJsonPath('provider.id', $provider2->id)
+            ->assertJsonPath('provider.name', 'Dr. Sarah Jenkins, MBBS, BDS')
+            ->assertJsonCount(2, 'providers');
+    }
+
+    public function test_second_doctor_opens_own_console_and_cannot_switch_to_another_doctor(): void
+    {
+        $doctor1 = User::query()->where('email', 'doctor1@slotwise.com')->firstOrFail();
+        $doctor2 = User::query()->where('email', 'doctor2@slotwise.com')->firstOrFail();
+
+        Sanctum::actingAs($doctor2);
+
+        $response = $this->getJson("/api/v1/provider/queue?provider_id={$doctor1->serviceProvider->id}");
+
+        $response->assertOk()
+            ->assertJsonPath('can_switch_provider', false)
+            ->assertJsonPath('provider.id', $doctor2->serviceProvider->id)
+            ->assertJsonPath('provider.name', 'Dr. Sarah Jenkins, MBBS, BDS')
+            ->assertJsonPath('provider.room_number', 'Dental Suite 202')
+            ->assertJsonCount(0, 'providers');
+    }
 }

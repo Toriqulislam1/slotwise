@@ -114,7 +114,7 @@ class UserModel {
   );
 
   bool get canAccessProvider =>
-      hasAnyRole(const ['Super Admin', 'Service Provider']);
+      hasAnyRole(const ['Super Admin', 'Admin', 'Service Provider']);
 
   String get displayRole => primaryRole ?? 'Customer';
 

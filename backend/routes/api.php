@@ -72,7 +72,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         ->middleware([
             'auth:sanctum',
             'active.user',
-            'role_or_permission:Service Provider|Super Admin',
+            'role_or_permission:Service Provider|Super Admin|Admin',
         ])
         ->group(function (): void {
             Route::get('/queue', [ProviderController::class, 'queue'])->name('queue');

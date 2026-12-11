@@ -173,6 +173,18 @@ void main() {
 
       expect(find.text('superadmin@slotwise.com'), findsOneWidget);
 
+      await tester.ensureVisible(find.text('Dr. Chen (Cardio)'));
+      await tester.tap(find.text('Dr. Chen (Cardio)'));
+      await tester.pump();
+
+      expect(find.text('doctor1@slotwise.com'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Dr. Jenkins (Dental)'));
+      await tester.tap(find.text('Dr. Jenkins (Dental)'));
+      await tester.pump();
+
+      expect(find.text('doctor2@slotwise.com'), findsOneWidget);
+
       await tester.ensureVisible(find.text('Register as Customer'));
       await tester.tap(find.text('Register as Customer'));
       await tester.pumpAndSettle();
