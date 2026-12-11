@@ -124,7 +124,7 @@
                             </li>
                         @endif
 
-                        @if (auth()->user()->hasAnyRole(['Super Admin', 'Service Provider']))
+                        @if (auth()->user()->hasAnyRole(['Super Admin', 'Admin', 'Service Provider']))
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->routeIs('provider.queue') ? 'active' : '' }}"
                                     href="{{ route('provider.queue') }}">

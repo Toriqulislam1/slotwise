@@ -3,9 +3,22 @@
 @section('content')
     <div class="row mb-4 align-items-center">
         <div class="col-md-7">
-            <h3 class="fw-bold text-dark mb-1">
-                <i class="fa-solid fa-stethoscope text-primary me-2"></i>{{ $provider->name }}
-            </h3>
+            <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                <h3 class="fw-bold text-dark mb-0">
+                    <i class="fa-solid fa-stethoscope text-primary me-2"></i>{{ $provider->name }}
+                </h3>
+                @if (!empty($canSwitchProvider) && isset($allProviders) && $allProviders->count() > 1)
+                    <form method="GET" action="{{ route('provider.queue') }}" class="d-inline-flex align-items-center ms-md-2">
+                        <select name="provider_id" onchange="this.form.submit()" class="form-select form-select-sm border-primary shadow-sm" style="max-width: 260px;">
+                            @foreach ($allProviders as $p)
+                                <option value="{{ $p->id }}" {{ $provider->id === $p->id ? 'selected' : '' }}>
+                                    {{ $p->name }} ({{ $p->room_number ?? 'Room #' . $p->id }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </form>
+                @endif
+            </div>
             <p class="text-muted mb-0">
                 <span class="badge bg-light text-primary border me-2">{{ $provider->specialization }}</span>
                 <i
@@ -15,6 +28,9 @@
         <div class="col-md-5 text-md-end mt-3 mt-md-0">
             <form action="{{ route('provider.callNext') }}" method="POST" class="d-inline">
                 @csrf
+                @if (!empty($canSwitchProvider))
+                    <input type="hidden" name="provider_id" value="{{ $provider->id }}">
+                @endif
                 <button type="submit" class="btn btn-primary btn-lg fw-bold px-4 shadow-sm">
                     <i class="fa-solid fa-bullhorn me-2"></i>Call Next Patient
                 </button>
