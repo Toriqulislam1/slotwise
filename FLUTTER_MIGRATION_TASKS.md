@@ -144,14 +144,14 @@ This document tracks the phase-by-phase migration from the legacy Laravel Blade 
 ## Phase 8: Remove Legacy Blade Frontend & Final Verification
 *Goal: Decommission old Blade views/routes and verify the complete app.*
 
-- [ ] Remove legacy Blade views under `backend/resources/views/`
-- [ ] Remove legacy web-only controllers (`AuthController`, `CustomerPortalController`, `ReceptionController`, `ProviderConsoleController`, `AdminDashboardController`, `ReportController`, `QueueDisplayController`)
-- [ ] Simplify `backend/routes/web.php` to a minimal API status JSON response (or health endpoint)
-- [ ] Remove unused Vite/frontend assets (`backend/package.json`, `backend/vite.config.js`, `backend/resources/css`, `backend/resources/js`) if no longer needed
-- [ ] Update/clean legacy web tests (`backend/tests/Feature/AuthTest.php`, `ExampleTest.php`) to reflect the API-only backend
-- [ ] Run full verification:
-  - [ ] `cd backend && vendor/bin/pint --dirty --format agent`
-  - [ ] `cd backend && php artisan test`
-  - [ ] `cd frontend && flutter analyze`
-  - [ ] `cd frontend && flutter build web`
-- [ ] Launch `backend` (`php artisan serve`) and `frontend` (`flutter run -d web-server`) for final end-to-end preview
+- [x] Remove legacy Blade views under `backend/resources/views/`
+- [x] Remove legacy web-only controllers (`AuthController`, `CustomerPortalController`, `ReceptionController`, `ProviderConsoleController`, `AdminDashboardController`, `ReportController`, `QueueDisplayController`)
+- [x] Simplify `backend/routes/web.php` to a minimal API status JSON response (or health endpoint)
+- [x] Remove unused Vite/frontend assets (`backend/package.json`, `backend/vite.config.js`, `backend/resources/css`, `backend/resources/js`) if no longer needed
+- [x] Update/clean legacy web tests (`backend/tests/Feature/AuthTest.php`, `ExampleTest.php`) to reflect the API-only backend
+- [x] Run full verification:
+  - [x] `cd backend && vendor/bin/pint --dirty --format agent`
+  - [x] `cd backend && php artisan test`
+  - [x] `cd frontend && flutter analyze`
+  - [x] `cd frontend && flutter build web`
+- [x] Launch `backend` (`php artisan serve`) and `frontend` (`flutter run -d web-server`) for final end-to-end preview

@@ -29,7 +29,7 @@ class AppointmentCancelledNotification extends Notification implements ShouldQue
             ->greeting("Hello {$this->appointment->customer_name},")
             ->line("Your appointment [{$this->appointment->reference_code}] scheduled for {$this->appointment->appointment_date->format('M d, Y')} has been cancelled.")
             ->line("**Cancellation Reason:** {$this->reason}")
-            ->action('Book Another Appointment', route('customer.wizard'))
+            ->action('Book Another Appointment', (string) config('app.frontend_url'))
             ->line('If this cancellation was in error, please contact our support desk.');
     }
 

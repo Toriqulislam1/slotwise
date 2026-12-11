@@ -36,7 +36,7 @@ class AppointmentConfirmedNotification extends Notification implements ShouldQue
             ->line("**Service:** {$this->appointment->service->name}")
             ->line('**Doctor / Specialist:** '.($this->appointment->provider?->name ?? 'Assigned Specialist'))
             ->line("**Date & Time:** {$date} at {$time}")
-            ->action('View My Appointments', route('customer.appointments'))
+            ->action('View My Appointments', (string) config('app.frontend_url'))
             ->line('Please arrive 10 minutes prior to your scheduled time to complete counter check-in.');
     }
 

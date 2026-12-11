@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Auth\AuthController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -20,25 +19,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
 
-        $middleware->redirectGuestsTo('/login');
-
-        $middleware->redirectUsersTo(function (Request $request): string {
-            $user = $request->user();
-            if (! $user) {
-                return route('login');
-            }
-
-            return app(AuthController::class)->redirectPathForUser($user);
-        });
+        $middleware->redirectGuestsTo(fn (): ?string => null);
 
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             'active.user' => EnsureUserIsActive::class,
-        ]);
-        $middleware->web(append: [
-            EnsureUserIsActive::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
