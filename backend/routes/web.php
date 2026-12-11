@@ -59,7 +59,7 @@ Route::middleware(['auth', 'active.user'])->group(function () {
     });
 
     // Provider Consultation Console
-    Route::prefix('provider')->name('provider.')->middleware(['role_or_permission:Service Provider|Super Admin'])->group(function () {
+    Route::prefix('provider')->name('provider.')->middleware(['role_or_permission:Service Provider|Super Admin|Admin'])->group(function () {
         Route::get('/queue', [ProviderConsoleController::class, 'index'])->name('queue');
         Route::post('/call-next', [ProviderConsoleController::class, 'callNext'])->name('callNext');
         Route::post('/complete/{token}', [ProviderConsoleController::class, 'complete'])->name('complete');

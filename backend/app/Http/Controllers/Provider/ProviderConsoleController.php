@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Provider;
 
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
+use App\Models\Branch;
 use App\Models\QueueToken;
+use App\Models\ServiceProvider;
 use App\Services\QueueManagementService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -21,16 +23,20 @@ class ProviderConsoleController extends Controller
     /**
      * Provider Roster and Room Queue Console.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
         $user = Auth::user();
-        $provider = $user->serviceProvider;
+        [$provider, $canSwitchProvider] = $this->resolveProvider($request);
 
         if (! $provider) {
             abort(403, 'User is not configured as a service provider.');
         }
 
-        $branch = $provider->branches->first() ?? $user->branch;
+        $allProviders = $canSwitchProvider
+            ? ServiceProvider::with('user')->where('is_active', true)->get()
+            : collect();
+
+        $branch = $provider->branches->first() ?? $user->branch ?? Branch::query()->where('is_active', true)->first();
         $branchId = $branch ? $branch->id : 1;
         $today = Carbon::now($branch ? $branch->timezone : 'UTC')->toDateString();
 
@@ -64,7 +70,15 @@ class ProviderConsoleController extends Controller
             ->orderBy('daily_sequence', 'asc')
             ->get();
 
-        return view('provider.queue', compact('provider', 'branch', 'todayAppointments', 'currentlyServing', 'waitingTokens'));
+        return view('provider.queue', compact(
+            'provider',
+            'branch',
+            'todayAppointments',
+            'currentlyServing',
+            'waitingTokens',
+            'canSwitchProvider',
+            'allProviders'
+        ));
     }
 
     /**
@@ -73,8 +87,13 @@ class ProviderConsoleController extends Controller
     public function callNext(Request $request): RedirectResponse
     {
         $user = Auth::user();
-        $provider = $user->serviceProvider;
-        $branch = $provider->branches->first() ?? $user->branch;
+        [$provider] = $this->resolveProvider($request);
+
+        if (! $provider) {
+            return back()->with('error', 'User is not configured as a service provider.');
+        }
+
+        $branch = $provider->branches->first() ?? $user->branch ?? Branch::query()->where('is_active', true)->first();
         $room = $provider->room_number ?: "Room #{$provider->id}";
 
         $called = $this->queueService->callNext(
@@ -100,5 +119,34 @@ class ProviderConsoleController extends Controller
         $this->queueService->completeToken($token, Auth::user());
 
         return back()->with('success', "Consultation for Token [{$token->token_number}] marked as completed.");
+    }
+
+    /**
+     * @return array{0: ?ServiceProvider, 1: bool}
+     */
+    protected function resolveProvider(Request $request): array
+    {
+        $user = $request->user() ?? Auth::user();
+
+        if (! $user) {
+            return [null, false];
+        }
+
+        $ownProvider = $user->serviceProvider;
+
+        if ($ownProvider) {
+            return [$ownProvider, false];
+        }
+
+        if ($user->hasAnyRole(['Super Admin', 'Admin'])) {
+            $requestedId = $request->integer('provider_id');
+            $provider = $requestedId > 0
+                ? ServiceProvider::query()->where('is_active', true)->find($requestedId)
+                : ServiceProvider::query()->where('is_active', true)->first();
+
+            return [$provider, true];
+        }
+
+        return [null, false];
     }
 }
